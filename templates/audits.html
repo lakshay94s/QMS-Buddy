@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-clipboard-check"></i> Audit Statistics</h2>
+    <div class="dropdown">
+        <button class="btn btn-primary dropdown-toggle" type="button" id="auditMenu" data-bs-toggle="dropdown" aria-expanded="false">
+            Audit Options
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="auditMenu">
+            <li><a class="dropdown-item" href="{{ url_for('audit_years') }}">Audit Years</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('planner') }}">Planner (CMMI / ISO)</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('audit_review') }}">Audit Review</a></li>
+        </ul>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row text-center mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title text-primary">Total Audits</h5>
+                <h3>15</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title text-info">Ongoing Audits</h5>
+                <h3>2</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title text-warning">Scheduled Audits</h5>
+                <h3>5</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title text-success">Completed Audits</h5>
+                <h3>8</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Donut Chart -->
+<div class="mb-5 d-flex justify-content-center">
+    <div style="width:300px; height:300px;">
+        <canvas id="auditDonutChart"></canvas>
+    </div>
+</div>
+
+
+<!-- Upcoming Audits Table -->
+<h4 class="mt-4">📅 Upcoming Audits</h4>
+<table class="table table-hover shadow-sm">
+    <thead class="table-primary">
+        <tr>
+            <th>Audit Name</th>
+            <th>Department</th>
+            <th>Project</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Auditor</th>
+            <th>Reminder</th>
+            <th>Notify</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>ISO 9001 Internal Audit</td>
+            <td>Quality</td>
+            <td>ERP Upgrade</td>
+            <td>2025-08-15</td>
+            <td><span class="badge bg-warning text-dark">Scheduled</span></td>
+            <td>Sarah Lee</td>
+            <td><button class="btn btn-sm btn-outline-primary">🔔 Reminder</button></td>
+            <td><button class="btn btn-sm btn-outline-info">Notify (3)</button></td>
+        </tr>
+        <tr>
+            <td>CMMI Level 3 Assessment</td>
+            <td>Operations</td>
+            <td>Process Revamp</td>
+            <td>2025-09-10</td>
+            <td><span class="badge bg-warning text-dark">Scheduled</span></td>
+            <td>Mike Brown</td>
+            <td><button class="btn btn-sm btn-outline-primary">🔔 Reminder</button></td>
+            <td><button class="btn btn-sm btn-outline-info">Notify (1)</button></td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- Ongoing Audits Table -->
+<h4 class="mt-5">⏳ Ongoing Audits</h4>
+<table class="table table-hover shadow-sm">
+    <thead class="table-info">
+        <tr>
+            <th>Audit Name</th>
+            <th>Department</th>
+            <th>Project</th>
+            <th>Start Date</th>
+            <th>Status</th>
+            <th>Auditor</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>ISO 27001 Security Audit</td>
+            <td>IT Security</td>
+            <td>Cloud Migration</td>
+            <td>2025-08-05</td>
+            <td><span class="badge bg-info text-dark">Ongoing</span></td>
+            <td>Emily Davis</td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- Recent Activity -->
+<h4 class="mt-5">📝 Recent Audited</h4>
+<ul class="list-group shadow-sm">
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        ✅ Supplier Quality Audit completed by Tom White (20 July 2025)
+        <span class="badge bg-success">Compliant</span>
+        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#followUpModal">Follow-up</button>
+    </li>
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        📌 Planning for ISO 27001 Security Audit started (5 Aug 2025)
+        <span class="badge bg-danger">Non-Compliant</span>
+        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#followUpModal">Follow-up</button>
+    </li>
+</ul>
+
+<!-- Follow-up Modal -->
+<div class="modal fade" id="followUpModal" tabindex="-1" aria-labelledby="followUpModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="followUpModalLabel">Add Follow-up</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="followUpForm">
+          <div class="mb-3">
+            <label for="expectedDate" class="form-label">Expected Response Date</label>
+            <input type="date" class="form-control" id="expectedDate" required>
+          </div>
+          <div class="mb-3">
+            <label for="comments" class="form-label">Comments</label>
+            <textarea class="form-control" id="comments" rows="3" placeholder="Enter follow-up comments..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Follow-up</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Script to capture follow-up data -->
+<script>
+document.getElementById("followUpForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const date = document.getElementById("expectedDate").value;
+    const comments = document.getElementById("comments").value;
+    alert(`Follow-up saved!\nDate: ${date}\nComments: ${comments}`);
+    // Later: send via fetch() to Flask API endpoint
+    bootstrap.Modal.getInstance(document.getElementById("followUpModal")).hide();
+});
+</script>
+
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('auditDonutChart').getContext('2d');
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Total', 'Ongoing', 'Scheduled', 'Completed'],
+        datasets: [{
+            data: [15, 2, 5, 8],
+            backgroundColor: ['#0d6efd','#0dcaf0','#ffc107','#198754']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+</script>
+
+{% endblock %}

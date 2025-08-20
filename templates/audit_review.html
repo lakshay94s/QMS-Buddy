@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<h2><i class="bi bi-clock-history"></i> Past Audit Reviews</h2>
+
+<div class="list-group shadow-sm">
+    {% for audit in audits %}
+    <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+            <strong>{{ audit.title }}</strong><br>
+            <small class="text-muted">
+                Conducted by {{ audit.auditor }} | {{ audit.date }}<br>
+                Dept: {{ audit.department }} | Project: {{ audit.project }}
+            </small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            {% if audit.compliance == "Compliant" %}
+                <span class="badge bg-success">Compliant</span>
+            {% elif audit.compliance == "Non-Compliant" %}
+                <span class="badge bg-danger">Non-Compliant</span>
+            {% else %}
+                <span class="badge bg-secondary">N/A</span>
+            {% endif %}
+            <button class="btn btn-sm btn-outline-secondary"
+                    data-bs-toggle="modal" 
+                    data-bs-target="#followUpModal"
+                    data-title="{{ audit.title }}">
+                    Follow-up
+            </button>
+            <a href="{{ url_for('audit_logs', audit_id=audit.id) }}" 
+               class="btn btn-sm btn-outline-info">
+               View Logs
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Follow-up Modal -->
+<div class="modal fade" id="followUpModal" tabindex="-1" aria-labelledby="followUpModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="followUpModalLabel">Add Follow-up</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="followUpForm">
+          <input type="hidden" id="followUpAudit">
+          <div class="mb-3">
+            <label for="expectedDate" class="form-label">Expected Response Date</label>
+            <input type="date" class="form-control" id="expectedDate" required>
+          </div>
+          <div class="mb-3">
+            <label for="comments" class="form-label">Comments</label>
+            <textarea class="form-control" id="comments" rows="3" placeholder="Enter follow-up comments..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Follow-up</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const followUpModal = document.getElementById("followUpModal");
+followUpModal.addEventListener("show.bs.modal", function(event) {
+    const button = event.relatedTarget;
+    const title = button.getAttribute("data-title");
+    document.getElementById("followUpAudit").value = title;
+});
+
+document.getElementById("followUpForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const audit = document.getElementById("followUpAudit").value;
+    const date = document.getElementById("expectedDate").value;
+    const comments = document.getElementById("comments").value;
+    alert(`Follow-up saved for: ${audit}\nDate: ${date}\nComments: ${comments}`);
+    bootstrap.Modal.getInstance(followUpModal).hide();
+});
+</script>
+
+{% endblock %}

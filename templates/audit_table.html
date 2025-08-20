@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ category }} - {{ year }}</h2>
+<table class="table table-bordered table-hover">
+    <thead class="table-success">
+        <tr>
+            <th>Audit Name</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Auditor</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for audit in audits %}
+        <tr>
+            <td>{{ audit.name }}</td>
+            <td>{{ audit.date }}</td>
+            <td>
+                {% if audit.status == "Scheduled" %}
+                    <span class="badge bg-warning text-dark">{{ audit.status }}</span>
+                {% else %}
+                    <span class="badge bg-success">{{ audit.status }}</span>
+                {% endif %}
+            </td>
+            <td>{{ audit.auditor }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

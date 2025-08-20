@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📁 Audit Categories - {{ year }}</h2>
+<div class="row">
+  {% for cat in categories %}
+    <div class="col-md-4 text-center mb-4">
+      <a href="{{ url_for('audit_table', year=year, category=cat) }}" class="text-decoration-none">
+        <i class="fas fa-folder fa-5x text-primary"></i>
+        <p class="mt-2">{{ cat }}</p>
+      </a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
+

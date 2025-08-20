@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">📊 Dashboard</h2>
+
+<div class="row">
+    <!-- Left Column: Power BI Report -->
+    <div class="col-md-8 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                Power BI Analytics
+            </div>
+            <div class="card-body">
+                <iframe title="VV2" width="700" height="373.5" src="https://app.powerbi.com/view?r=eyJrIjoiODRkNzU4ZGEtYjBmNy00YjhiLTkxYjYtNmUwNmI1MGMwZWRhIiwidCI6ImNiNjZkMGZmLWU0ODItNGFlMS1iZDQyLWExOTljMmY5NjM1MCIsImMiOjEwfQ%3D%3D" frameborder="0" allowFullScreen="true"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: QMS Stats Chart -->
+    <!-- <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                QMS Statistics
+            </div>
+            <div class="card-body">
+                <canvas id="qmsChart" height="300"></canvas>
+            </div>
+        </div>
+    </div> -->
+</div>
+
+<script>
+    const ctx = document.getElementById('qmsChart');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Documents', 'Audits', 'Training', 'Complaints'],
+            datasets: [{
+                label: 'Completed',
+                data: [12, 7, 15, 9],
+                backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545']
+            }]
+        }
+    });
+</script>
+{% endblock %}

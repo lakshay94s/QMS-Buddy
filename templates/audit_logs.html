@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Audit Logs for Audit ID {{ audit_id }}</h2>
+
+<ul class="list-group">
+  {% for log in logs %}
+    <li class="list-group-item">
+      <strong>{{ log.date }}</strong>: {{ log.action }}
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">{{ department }} - Clauses</h2>
+<div class="row">
+    {% for clause in clauses.keys() %}
+    <div class="col-md-4 text-center mb-4">
+        <a href="{{ url_for('clause_documents', department=department, clause=clause) }}">
+            <i class="bi bi-folder-fill" style="font-size: 3.5rem; color: dodgerblue;"></i>
+            <div>{{ clause }}</div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

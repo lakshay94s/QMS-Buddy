@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-4">🏆 Gamification & Rewards</h2>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs" id="gamTabs" role="tablist">
+  <li class="nav-item">
+    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#leaderboard" type="button">Leaderboard</button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#assignQuiz" type="button">Assign Quiz</button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#quizzes" type="button">Assigned Quizzes</button>
+  </li>
+</ul>
+
+<div class="tab-content mt-3">
+
+  <!-- Leaderboard -->
+  <div class="tab-pane fade show active" id="leaderboard">
+    <h4>Top Performers</h4>
+    <p>Celebrate the top 3 scorers across all quizzes!</p>
+
+    <!-- Pyramid Animation -->
+    <div class="pyramid-container">
+      <div class="pyramid first">🥇 Emily Johnson<br><span>120 pts</span></div>
+      <div class="pyramid second">🥈 Robert Brown<br><span>85 pts</span></div>
+      <div class="pyramid third">🥉 Sophia Green<br><span>60 pts</span></div>
+    </div>
+
+    <!-- Table -->
+    <table class="table table-bordered mt-4 text-center">
+      <thead class="table-primary">
+        <tr>
+          <th>Employee</th>
+          <th>Points</th>
+          <th>Badge</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Emily Johnson</td><td>120</td><td>Gold</td></tr>
+        <tr><td>Robert Brown</td><td>85</td><td>Silver</td></tr>
+        <tr><td>Sophia Green</td><td>60</td><td>Bronze</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Assign Quiz -->
+  <div class="tab-pane fade" id="assignQuiz">
+    <h4>✍️ Assign a Quiz</h4>
+    <form id="quizForm" class="card p-3 shadow-sm">
+      <div class="mb-3">
+        <label class="form-label">Quiz Title</label>
+        <input type="text" class="form-control" name="quizTitle" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" name="quizDesc" required></textarea>
+      </div>
+      <div id="questionsWrapper">
+        <div class="mb-3 question-block">
+          <label class="form-label">Question 1</label>
+          <input type="text" class="form-control mb-2" name="question[]" placeholder="Enter question" required>
+          <input type="text" class="form-control mb-1" name="option1[]" placeholder="Option A">
+          <input type="text" class="form-control mb-1" name="option2[]" placeholder="Option B">
+          <input type="text" class="form-control mb-1" name="option3[]" placeholder="Option C">
+          <input type="text" class="form-control mb-1" name="option4[]" placeholder="Option D">
+          <select class="form-select" name="correct[]">
+            <option selected disabled>Correct Option</option>
+            <option>A</option><option>B</option><option>C</option><option>D</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" id="addQ" class="btn btn-sm btn-outline-primary mb-3">+ Add Question</button>
+      <button type="submit" class="btn btn-success">Assign Quiz</button>
+    </form>
+  </div>
+
+  <!-- Assigned Quizzes -->
+  <div class="tab-pane fade" id="quizzes">
+    <h4>📋 Assigned Quizzes</h4>
+    <div id="quizList">
+      <!-- Example -->
+      <div class="card mb-3 shadow-sm">
+        <div class="card-body">
+          <h5>ISO 9001 Basics Quiz</h5>
+          <p>Assess awareness about ISO 9001 fundamentals.</p>
+          <strong>Top Scorers:</strong>
+          <ol>
+            <li>Emily Johnson – 95%</li>
+            <li>Robert Brown – 88%</li>
+            <li>Sarah Lee – 82%</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CSS for pyramid -->
+<style>
+.pyramid-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 40px;
+  margin-top: 30px;
+}
+.pyramid {
+  width: 150px;
+  height: 100px;
+  background: linear-gradient(135deg, #ffd700, #ffecb3);
+  color: #000;
+  font-weight: bold;
+  text-align: center;
+  border-radius: 10px;
+  padding-top: 20px;
+  animation: float 3s ease-in-out infinite;
+}
+.pyramid span { display:block; font-size:0.9rem; color:#333; }
+.first { order: 2; transform: scale(1.2); background: linear-gradient(135deg, #ffd700, #ffe082); }
+.second { order: 1; transform: translateY(20px); background: linear-gradient(135deg, #c0c0c0, #eeeeee); }
+.third { order: 3; transform: translateY(40px); background: linear-gradient(135deg, #cd7f32, #ffe0b2); }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+</style>
+
+<!-- JS -->
+<script>
+document.getElementById("addQ").addEventListener("click", () => {
+  const qCount = document.querySelectorAll(".question-block").length + 1;
+  const block = document.createElement("div");
+  block.classList.add("mb-3","question-block");
+  block.innerHTML = `
+    <label class="form-label">Question ${qCount}</label>
+    <input type="text" class="form-control mb-2" name="question[]" placeholder="Enter question" required>
+    <input type="text" class="form-control mb-1" name="option1[]" placeholder="Option A">
+    <input type="text" class="form-control mb-1" name="option2[]" placeholder="Option B">
+    <input type="text" class="form-control mb-1" name="option3[]" placeholder="Option C">
+    <input type="text" class="form-control mb-1" name="option4[]" placeholder="Option D">
+    <select class="form-select" name="correct[]">
+      <option selected disabled>Correct Option</option>
+      <option>A</option><option>B</option><option>C</option><option>D</option>
+    </select>
+  `;
+  document.getElementById("questionsWrapper").appendChild(block);
+});
+
+document.getElementById("quizForm").addEventListener("submit", e => {
+  e.preventDefault();
+  alert("Quiz Assigned Successfully!");
+});
+</script>
+
+{% endblock %}

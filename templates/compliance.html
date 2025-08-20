@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2><i class="bi bi-shield-check"></i> Compliance Checker</h2>
+</div>
+
+<!-- STEP CARD -->
+<div id="stepCard" class="card shadow-sm border-0 mb-4">
+  <div class="card-body">
+    <h5 class="mb-3">Upload a document & answer a few quick questions</h5>
+    <form id="complianceForm">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Upload Document</label>
+          <input type="file" class="form-control" id="docFile" accept=".pdf,.doc,.docx,.txt" required>
+          <div class="form-text">Supported: PDF, DOC, DOCX, TXT (demo ignores content).</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Step 1 — Choose audit type</label>
+          <select id="auditType" class="form-select" required>
+            <option value="" selected disabled>Choose audit type</option>
+            {% for at in audit_types %}
+            <option value="{{ at }}">{{ at }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <div>
+        <label class="form-label">Step 2 — Choose which categories to audit</label>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="selectAllCats">
+          <label class="form-check-label" for="selectAllCats">Select All</label>
+        </div>
+        <div class="row row-cols-1 row-cols-md-3 g-2" id="categoryGrid">
+          {% for c in categories %}
+          <div class="col">
+            <div class="form-check">
+              <input class="form-check-input category-check" type="checkbox" value="{{ c }}" id="cat_{{ loop.index }}">
+              <label class="form-check-label" for="cat_{{ loop.index }}">{{ loop.index }}. {{ c }}</label>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-play-circle"></i> Start Compliance Check
+        </button>
+        <button type="reset" class="btn btn-outline-secondary">Reset</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- LOADING STATE -->
+<div id="loadingCard" class="card shadow-sm border-0 mb-4 d-none">
+  <div class="card-body text-center py-5">
+    <div class="spinner-border" role="status" aria-hidden="true"></div>
+    <h5 class="mt-3">Hold on—fetching your compliance report…</h5>
+    <p class="text-muted mb-0">Bear with me while I cross-check the document against the selected standard and categories.</p>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="resultsWrapper" class="d-none">
+  <div class="row g-4">
+    <!-- Score donut -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h5 class="mb-3">Audit Result Score</h5>
+          <div class="d-flex justify-content-center">
+            <div style="width:220px;height:220px"><canvas id="scoreDonut"></canvas></div>
+          </div>
+          <p class="text-muted text-center mt-3" id="scoreCaption"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Good feedback -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h5 class="mb-3">Good feedback</h5>
+          <div id="goodFeedback" class="vstack gap-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Opportunities -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h5 class="mb-3">Opportunities for Review</h5>
+          <div id="badFeedback" class="vstack gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category progress -->
+  <div class="card shadow-sm border-0 mt-4">
+    <div class="card-body">
+      <h5 class="mb-3">Categories</h5>
+      <div id="categoryProgress"></div>
+    </div>
+  </div>
+
+  <!-- Generate Report -->
+  <div class="d-flex justify-content-end mt-3">
+    <form id="reportForm" action="{{ url_for('generate_compliance_report') }}" method="post">
+      <input type="hidden" name="audit_type" id="rf_audit_type">
+      <input type="hidden" name="score" id="rf_score">
+      <div id="rf_good"></div>
+      <div id="rf_bad"></div>
+      <input type="hidden" name="chosen_categories" id="rf_categories">
+      <button type="submit" class="btn btn-success">
+        <i class="bi bi-file-earmark-text"></i> Generate Report (PDF)
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- libs -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // Helpers
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  // Select-all categories
+  document.getElementById('selectAllCats')?.addEventListener('change', e => {
+    document.querySelectorAll('.category-check').forEach(cb => cb.checked = e.target.checked);
+  });
+
+  // Form submission -> show loader -> then show results
+  document.getElementById('complianceForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const file = document.getElementById('docFile').files[0];
+    const auditType = document.getElementById('auditType').value;
+    const chosen = [...document.querySelectorAll('.category-check:checked')].map(c => c.value);
+
+    if (!file || !auditType || chosen.length === 0) {
+      alert('Please upload a file, choose audit type, and select at least one category.');
+      return;
+    }
+
+    // Switch UI states
+    document.getElementById('stepCard').classList.add('d-none');
+    const loading = document.getElementById('loadingCard');
+    loading.classList.remove('d-none');
+
+    // Simulate processing
+    await sleep(3000);
+
+    loading.classList.add('d-none');
+    document.getElementById('resultsWrapper').classList.remove('d-none');
+
+    // Demo score + captions
+    const score = 76;
+    buildScoreChart(score);
+    document.getElementById('scoreCaption').innerText =
+      score >= 80 ? 'Excellent compliance level.' :
+      score >= 60 ? 'Audit score is mostly positive. Check for any improvements.' :
+      'Significant gaps observed. Prioritize corrective actions.';
+
+    // Demo feedback
+    const good = [
+      'Clearly defined problem statement with supporting evidence.',
+      'Comprehensive initial risk assessment classifying the risk as MEDIUM.',
+      'Effective and detailed containment actions for both product and process.'
+    ];
+    const bad = [
+      'Lack of specific date for when the problem first occurred.',
+      'Absence of documented communication to stakeholders.',
+      'Investigation plan missing clear scope, timeline, objectives.'
+    ];
+
+    // Render good/bad
+    const goodWrap = document.getElementById('goodFeedback');
+    goodWrap.innerHTML = '';
+    good.forEach(g => {
+      const el = document.createElement('div');
+      el.className = 'p-2 border rounded bg-light';
+      el.innerHTML = `<span class="badge bg-success me-2">Good</span>${g}`;
+      goodWrap.appendChild(el);
+    });
+
+    const badWrap = document.getElementById('badFeedback');
+    badWrap.innerHTML = '';
+    bad.forEach(b => {
+      const el = document.createElement('div');
+      el.className = 'p-2 border rounded';
+      el.style.background = '#fff5f5';
+      el.innerHTML = `<span class="badge bg-danger me-2">Review</span>${b}`;
+      badWrap.appendChild(el);
+    });
+
+    // Render category progress
+    const progressHost = document.getElementById('categoryProgress');
+    progressHost.innerHTML = '';
+    chosen.forEach((c, idx) => {
+      const val = Math.floor(40 + Math.random()*60);
+      const row = document.createElement('div');
+      row.className = 'mb-2';
+      row.innerHTML = `
+        <div class="d-flex justify-content-between">
+          <span>${idx+1}. ${c}</span>
+          <span>${val}%</span>
+        </div>
+        <div class="progress">
+          <div class="progress-bar" role="progressbar" style="width:${val}%"
+               aria-valuenow="${val}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>`;
+      progressHost.appendChild(row);
+    });
+
+    // Fill hidden report form
+    document.getElementById('rf_audit_type').value = auditType;
+    document.getElementById('rf_score').value = String(score);
+    document.getElementById('rf_categories').value = chosen.join(',');
+
+    const rfGood = document.getElementById('rf_good');
+    const rfBad = document.getElementById('rf_bad');
+    rfGood.innerHTML = '';
+    rfBad.innerHTML = '';
+    good.forEach(g => {
+      const i = document.createElement('input');
+      i.type = 'hidden'; i.name = 'good_feedback[]'; i.value = g;
+      rfGood.appendChild(i);
+    });
+    bad.forEach(b => {
+      const i = document.createElement('input');
+      i.type = 'hidden'; i.name = 'bad_feedback[]'; i.value = b;
+      rfBad.appendChild(i);
+    });
+  });
+
+  // Donut chart
+  let scoreChart;
+  function buildScoreChart(score) {
+    const ctx = document.getElementById('scoreDonut').getContext('2d');
+    if (scoreChart) scoreChart.destroy();
+
+    const centerText = {
+      id: 'centerText',
+      afterDraw(chart) {
+        const {width, height, ctx} = chart;
+        ctx.save();
+        ctx.font = '600 26px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial';
+        ctx.fillStyle = '#212529';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${score}%`, width / 2, height / 2);
+        ctx.restore();
+      }
+    };
+
+    scoreChart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Score', 'Gap'],
+        datasets: [{
+          data: [score, 100 - score],
+          backgroundColor: ['#198754', '#e9ecef'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: '70%',
+        plugins: { legend: { display: false }, tooltip: { enabled: true } }
+      },
+      plugins: [centerText]
+    });
+  }
+</script>
+
+{% endblock %}

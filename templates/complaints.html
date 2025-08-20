@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-4">Process Change Request</h2>
+
+<!-- Raise Complaint Button -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Raised Suggestions List</h4>
+  <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#complaintModal">
+    <i class="bi bi-plus-circle"></i> Raise Suggestions
+  </button>
+</div>
+
+<!-- Complaints Table -->
+<table class="table table-striped text-center align-middle" id="complaintsTable">
+  <thead class="table-danger">
+    <tr>
+      <th>Complaint ID</th>
+      <th>Name</th>
+      <th>Department</th>
+      <th>Document</th>
+      <th>Date</th>
+      <th>Concern</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CMP-101</td>
+      <td>Emily Johnson</td>
+      <td>Quality</td>
+      <td>Project Plan</td>
+      <td>2025-07-01</td>
+      <td>Old version uploaded</td>
+      <td><span class="badge bg-success">Resolved</span></td>
+    </tr>
+    <tr>
+      <td>CMP-102</td>
+      <td>Robert Brown</td>
+      <td>Operations</td>
+      <td>Monitoring Report</td>
+      <td>2025-07-10</td>
+      <td>Needs policy update</td>
+      <td><span class="badge bg-warning">In Progress</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- Complaint Form Modal -->
+<div class="modal fade" id="complaintModal" tabindex="-1" aria-labelledby="complaintModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="complaintForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="complaintModalLabel">Raise a Complaint</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2">
+            <label>Name</label>
+            <input type="text" class="form-control" name="name" required>
+          </div>
+          <div class="mb-2">
+            <label>Department</label>
+            <select class="form-select" name="department" required>
+              <option>Quality</option>
+              <option>Operations</option>
+              <option>Data Analytics</option>
+              <option>Intelligent Automation</option>
+              <option>HR</option>
+              <option>IT</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label>Document</label>
+            <select class="form-select" name="document" required>
+              <option>Project Plan</option>
+              <option>Monitoring Report</option>
+              <option>Requirements Document</option>
+              <option>Audit Prep Checklist</option>
+              <option>Policy Update Doc</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label>Date</label>
+            <input type="date" class="form-control" name="date" value="{{ datetime.utcnow().date() }}" required>
+          </div>
+          <div class="mb-2">
+            <label>Concern / Issue</label>
+            <textarea class="form-control" name="concern" rows="3" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-danger">Submit Complaint</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+  <div id="complaintToast" class="toast align-items-center text-bg-success border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">
+        ✅ Complaint submitted successfully!
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Handle Complaint Submission
+let complaintCounter = 103; // continue from CMP-102
+
+document.getElementById("complaintForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const formData = new FormData(this);
+
+  let id = "CMP-" + complaintCounter++;
+  let name = formData.get("name");
+  let dept = formData.get("department");
+  let doc = formData.get("document");
+  let date = formData.get("date");
+  let concern = formData.get("concern");
+
+  let newRow = `
+    <tr>
+      <td>${id}</td>
+      <td>${name}</td>
+      <td>${dept}</td>
+      <td>${doc}</td>
+      <td>${date}</td>
+      <td>${concern}</td>
+      <td><span class="badge bg-warning">In Progress</span></td>
+    </tr>
+  `;
+
+  document.querySelector("#complaintsTable tbody").insertAdjacentHTML("beforeend", newRow);
+
+  this.reset();
+  var modal = bootstrap.Modal.getInstance(document.getElementById('complaintModal'));
+  modal.hide();
+
+  // Show toast
+  var toast = new bootstrap.Toast(document.getElementById("complaintToast"));
+  toast.show();
+});
+</script>
+
+{% endblock %}

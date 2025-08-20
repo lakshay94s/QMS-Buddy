@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📁 Audit Years</h2>
+<div class="row">
+  {% for year in years %}
+    <div class="col-md-3 text-center mb-4">
+      <a href="{{ url_for('audit_categories', year=year) }}" class="text-decoration-none">
+        <i class="fas fa-folder fa-5x text-warning"></i>
+        <p class="mt-2">{{ year }}</p>
+      </a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

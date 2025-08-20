@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<h2><i class="bi bi-calendar-check"></i> Planner (CMMI / ISO)</h2>
+
+<!-- Add Audit Form -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">Add New Audit</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('planner') }}">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label>Audit Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="Enter Audit Name" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label>Date</label>
+                    <input type="date" name="date" class="form-control" required>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label>Status</label>
+                    <select name="status" class="form-select">
+                        <option>Scheduled</option>
+                        <option>Planned</option>
+                        <option>Completed</option>
+                    </select>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label>Auditor</label>
+                    <input type="text" name="auditor" class="form-control" placeholder="Auditor Name" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">Save Audit</button>
+        </form>
+    </div>
+</div>
+
+<!-- Planner Table -->
+<table class="table table-bordered table-hover shadow-sm">
+    <thead class="table-success">
+        <tr>
+            <th>Audit Name</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Auditor</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for audit in audits %}
+        <tr>
+            <td>{{ audit.name }}</td>
+            <td>{{ audit.date }}</td>
+            <td>
+                {% if audit.status == "Scheduled" %}
+                    <span class="badge bg-warning text-dark">{{ audit.status }}</span>
+                {% elif audit.status == "Completed" %}
+                    <span class="badge bg-success">{{ audit.status }}</span>
+                {% else %}
+                    <span class="badge bg-secondary">{{ audit.status }}</span>
+                {% endif %}
+            </td>
+            <td>{{ audit.auditor }}</td>
+            <td>
+                <a href="#" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

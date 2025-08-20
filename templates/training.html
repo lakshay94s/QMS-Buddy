@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-4">🎓 Training Tracker</h2>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs" id="trainingTabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="self-tab" data-bs-toggle="tab" data-bs-target="#self" type="button" role="tab">Self</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="drs-tab" data-bs-toggle="tab" data-bs-target="#drs" type="button" role="tab">DRs</button>
+  </li>
+</ul>
+
+<div class="tab-content mt-3">
+
+  <!-- SELF TAB (unchanged) -->
+  <div class="tab-pane fade show active" id="self" role="tabpanel">
+    <h4>Self Training</h4>
+    <p>View and manage your own assigned training modules.</p>
+
+    <!-- Chart -->
+    <div class="mb-4">
+      <canvas id="selfTrainingChart" style="max-height: 300px;"></canvas>
+    </div>
+
+    <!-- Table -->
+    <table class="table table-striped text-center align-middle">
+      <thead class="table-primary">
+        <tr>
+          <th>Module</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Status</th>
+          <th>Total Modules</th>
+          <th>Completed</th>
+          <th>% Completed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>GDPR Awareness</td>
+          <td>2025-07-01</td>
+          <td>2025-07-15</td>
+          <td class="status-col"><span class="badge bg-success">Completed</span></td>
+          <td>1</td>
+          <td>1</td>
+          <td class="percent-col">100%</td>
+        </tr>
+        <tr>
+          <td>Cybersecurity Essentials</td>
+          <td>2025-08-05</td>
+          <td>2025-08-20</td>
+          <td class="status-col"><span class="badge bg-warning">In Progress</span></td>
+          <td>5</td>
+          <td><input type="number" min="0" max="5" value="2" class="form-control form-control-sm completed-input"></td>
+          <td class="percent-col">40%</td>
+        </tr>
+        <tr>
+          <td>ISO 27001 Basics</td>
+          <td>2025-09-01</td>
+          <td>2025-09-20</td>
+          <td class="status-col"><span class="badge bg-danger">Not Started</span></td>
+          <td>3</td>
+          <td><input type="number" min="0" max="3" value="0" class="form-control form-control-sm completed-input"></td>
+          <td class="percent-col">0%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- DRS TAB -->
+  <div class="tab-pane fade" id="drs" role="tabpanel">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4>📊 DRs Dashboard</h4>
+      <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#assignTrainingModal">
+        <i class="bi bi-plus-circle"></i> Assign Training
+      </button>
+    </div>
+    <p>Direct reports training overview and module management.</p>
+
+    <table class="table table-hover text-center align-middle" id="drsTable">
+      <thead class="table-warning">
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Training Module</th>
+          <th>Status</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Total Modules</th>
+          <th>Completed</th>
+          <th>% Completed</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Emily Johnson</td>
+          <td>Quality</td>
+          <td>ISO 9001 Awareness</td>
+          <td class="status-col"><span class="badge bg-success">Completed</span></td>
+          <td>2025-06-01</td>
+          <td>2025-06-15</td>
+          <td>2</td>
+          <td>2</td>
+          <td class="percent-col">100%</td>
+        </tr>
+        <tr>
+          <td>Robert Brown</td>
+          <td>Operations</td>
+          <td>Complaint Handling</td>
+          <td class="status-col"><span class="badge bg-warning">In Progress</span></td>
+          <td>2025-08-01</td>
+          <td>2025-08-30</td>
+          <td>4</td>
+          <td>1</td>
+          <td class="percent-col">25%</td>
+        </tr>
+        <tr>
+          <td>Sarah Lee</td>
+          <td>Data Analytics</td>
+          <td>Audit Prep</td>
+          <td class="status-col"><span class="badge bg-danger">Not Started</span></td>
+          <td>2025-09-01</td>
+          <td>2025-09-20</td>
+          <td>3</td>
+          <td>0</td>
+          <td class="percent-col">0%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Assign Training Modal -->
+<div class="modal fade" id="assignTrainingModal" tabindex="-1" aria-labelledby="assignTrainingModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="assignTrainingForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="assignTrainingModalLabel">Assign Training</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2">
+            <label>Employee</label>
+            <select class="form-select" name="employee" required>
+              <option>Emily Johnson</option>
+              <option>Robert Brown</option>
+              <option>Sarah Lee</option>
+              <option>Michael Scott</option>
+              <option>Pam Beesly</option>
+              <option>Jim Halpert</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label>Department</label>
+            <select class="form-select" name="department" required>
+              <option>Quality</option>
+              <option>Operations</option>
+              <option>Data Analytics</option>
+              <option>Intelligent Automation</option>
+              <option>HR</option>
+              <option>IT</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label>Training Module</label>
+            <input type="text" class="form-control" name="module" required>
+          </div>
+          <div class="mb-2">
+            <label>Start Date</label>
+            <input type="date" class="form-control" name="start" required>
+          </div>
+          <div class="mb-2">
+            <label>End Date</label>
+            <input type="date" class="form-control" name="end" required>
+          </div>
+          <div class="mb-2">
+            <label>Total Modules</label>
+            <input type="number" class="form-control" name="total" min="1" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Assign</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+function updateChart() {
+  let completed = document.querySelectorAll("#self .status-col .bg-success").length;
+  let inProgress = document.querySelectorAll("#self .status-col .bg-warning").length;
+  let notStarted = document.querySelectorAll("#self .status-col .bg-danger").length;
+
+  selfTrainingChart.data.datasets[0].data = [completed, inProgress, notStarted];
+  selfTrainingChart.update();
+}
+
+// Chart Init (Self)
+const ctx = document.getElementById('selfTrainingChart').getContext('2d');
+const selfTrainingChart = new Chart(ctx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Completed', 'In Progress', 'Not Started'],
+    datasets: [{
+      data: [1, 1, 1],
+      backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom' },
+      title: { display: true, text: 'Self Training Status Overview' }
+    }
+  }
+});
+
+// Update % + Status dynamically (Self only)
+document.querySelectorAll("#self .completed-input").forEach(input => {
+  input.addEventListener("input", function() {
+    let row = this.closest("tr");
+    let total = parseInt(row.children[4].innerText);
+    let completed = parseInt(this.value) || 0;
+    let percent = Math.min(Math.round((completed / total) * 100), 100);
+
+    row.querySelector(".percent-col").innerText = percent + "%";
+
+    let statusCell = row.querySelector(".status-col");
+    if (completed === 0) {
+      statusCell.innerHTML = '<span class="badge bg-danger">Not Started</span>';
+    } else if (completed < total) {
+      statusCell.innerHTML = '<span class="badge bg-warning">In Progress</span>';
+    } else {
+      statusCell.innerHTML = '<span class="badge bg-success">Completed</span>';
+    }
+
+    updateChart();
+  });
+});
+updateChart();
+
+// Handle Assign Training
+document.getElementById("assignTrainingForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const formData = new FormData(this);
+
+  let employee = formData.get("employee");
+  let dept = formData.get("department");
+  let module = formData.get("module");
+  let start = formData.get("start");
+  let end = formData.get("end");
+  let total = parseInt(formData.get("total"));
+
+  let newRow = `
+    <tr>
+      <td>${employee}</td>
+      <td>${dept}</td>
+      <td>${module}</td>
+      <td class="status-col"><span class="badge bg-danger">Not Started</span></td>
+      <td>${start}</td>
+      <td>${end}</td>
+      <td>${total}</td>
+      <td>0</td>
+      <td class="percent-col">0%</td>
+    </tr>
+  `;
+
+  document.querySelector("#drsTable tbody").insertAdjacentHTML("beforeend", newRow);
+  this.reset();
+  var modal = bootstrap.Modal.getInstance(document.getElementById('assignTrainingModal'));
+  modal.hide();
+});
+</script>
+
+{% endblock %}

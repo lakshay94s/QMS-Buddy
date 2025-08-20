@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">📂 Document Repository</h2>
+
+{% for department, clauses in docs_by_department.items() %}
+    <h3 class="mt-4 text-primary"><i class="bi bi-folder-fill"></i> {{ department }}</h3>
+
+    {% for clause, docs in clauses.items() %}
+        <h5>
+            <span class="badge bg-info text-dark">{{ clause }}</span>
+        </h5>
+
+        <table class="table table-striped table-hover shadow-sm mb-4">
+            <thead class="table-primary">
+                <tr>
+                    <th>Document Name</th>
+                    <th>Version</th>
+                    <th>Owner</th>
+                    <th>Last Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in docs %}
+                <tr>
+                    <td>{{ doc.name }}</td>
+                    <td>{{ doc.version }}</td>
+                    <td>{{ doc.owner }}</td>
+                    <td>{{ doc.last_updated }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endfor %}
+{% endfor %}
+
+{% endblock %}
